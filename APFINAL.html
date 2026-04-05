@@ -922,12 +922,104 @@
   </div>
 
   <script>
-    const state = {
-      activeView: 'teacher-dashboard'
+    const appState = {
+      ui: {
+        activeView: 'teacher-dashboard'
+      },
+      auth: {
+        role: 'teacher',
+        teacherId: 'teacher_01',
+        studentId: 'stu_ava',
+        activeClassId: 'class_ap_a'
+      },
+      classes: [
+        {
+          id: 'class_ap_a',
+          name: 'AP Psychology A',
+          code: 'APA-042',
+          teacherId: 'teacher_01',
+          roster: [
+            { id: 'stu_ava', name: 'Ava M.', band: 'High' },
+            { id: 'stu_noah', name: 'Noah R.', band: 'High' },
+            { id: 'stu_jordan', name: 'Jordan K.', band: 'Middle' },
+            { id: 'stu_zuri', name: 'Zuri P.', band: 'Middle' },
+            { id: 'stu_liam', name: 'Liam S.', band: 'Support' },
+            { id: 'stu_mia', name: 'Mia T.', band: 'Support' }
+          ],
+          stablePairs: [
+            { id: 'pair_01', members: ['stu_ava', 'stu_noah'], score: 18, submissions: [] },
+            { id: 'pair_02', members: ['stu_jordan', 'stu_zuri'], score: 12, submissions: [] },
+            { id: 'pair_03', members: ['stu_liam', 'stu_mia'], score: 9, submissions: [] }
+          ]
+        }
+      ],
+      promptBank: {
+        'link-lab': [
+          {
+            id: 'll_01',
+            unit: 'Unit 4',
+            skill: 'Practice 1 + 4',
+            pair: ['Negative Reinforcement', 'Punishment'],
+            hint: 'Both change behavior, but only one always reduces behavior.'
+          },
+          {
+            id: 'll_02',
+            unit: 'Unit 1',
+            skill: 'Practice 2',
+            pair: ['Independent Variable', 'Control Condition'],
+            hint: 'One is manipulated; the other sets the baseline.'
+          },
+          {
+            id: 'll_03',
+            unit: 'Unit 7',
+            skill: 'Practice 1',
+            pair: ['James-Lange Theory', 'Schachter-Singer Theory'],
+            hint: 'Both include arousal but differ on cognitive labeling.'
+          }
+        ]
+      },
+      sessions: [
+        {
+          id: 'sess_100',
+          title: 'Mixed Review Sprint',
+          classId: 'class_ap_a',
+          game: 'link-lab',
+          rounds: 3,
+          roundDurationSec: 120,
+          status: 'draft'
+        }
+      ],
+      activeSessionId: 'sess_100',
+      gameFlow: {
+        phase: 'lobby',
+        roundIndex: 0,
+        pairTurnId: 'pair_01',
+        timerRemaining: 120,
+        timerRunning: false,
+        currentPromptId: 'll_01'
+      }
+    };
+
+    let roundTimer = null;
+
+    const bandBadgeClass = {
+      High: 'bg-indigo-50 text-indigo-700',
+      Middle: 'bg-amber-50 text-amber-700',
+      Support: 'bg-emerald-50 text-emerald-700'
+    };
+
+    const getCurrentClass = () => appState.classes.find((cls) => cls.id === appState.auth.activeClassId);
+    const getActiveSession = () => appState.sessions.find((session) => session.id === appState.activeSessionId);
+    const getCurrentPrompt = () => appState.promptBank['link-lab'].find((prompt) => prompt.id === appState.gameFlow.currentPromptId);
+
+    const formatTime = (seconds) => {
+      const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const secs = (seconds % 60).toString().padStart(2, '0');
+      return `${mins}:${secs}`;
     };
 
     const setActiveView = (viewName) => {
-      state.activeView = viewName;
+      appState.ui.activeView = viewName;
       document.querySelectorAll('[data-view]').forEach((view) => {
         view.classList.toggle('active', view.dataset.view === viewName);
       });
@@ -944,6 +1036,229 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    const updateGlobalSummary = () => {
+      const session = getActiveSession();
+      const prompt = getCurrentPrompt();
+      const gameLabel = session.game.replace('-', ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+      document.getElementById('globalSessionTitle').textContent = session.title;
+      document.getElementById('globalSessionMeta').textContent = `${gameLabel} • Round ${appState.gameFlow.roundIndex + 1}/${session.rounds} • ${appState.gameFlow.phase}`;
+      document.getElementById('globalTimer').textContent = formatTime(appState.gameFlow.timerRemaining);
+
+      const pairHeader = document.querySelector('[data-view="link-lab"] .text-xl.font-bold');
+      if (pairHeader) {
+        pairHeader.textContent = `${prompt.pair[0]} + ${prompt.pair[1]}`;
+      }
+    };
+
+    const renderPrototypePanel = () => {
+      if (document.getElementById('prototypePanel')) return;
+      const panel = document.createElement('section');
+      panel.id = 'prototypePanel';
+      panel.className = 'mb-6 rounded-3xl border border-indigo-200 bg-indigo-50/70 p-5 shadow-soft';
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">Build Pass 2</p>
+            <h2 class="text-xl font-bold">Functional Prototype Controls</h2>
+            <p class="text-sm text-slate-600">Mock auth, roster, stable pairs, session launch, prompt rotation, timer, and scoring.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="phaseLobbyBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium">Lobby</button>
+            <button id="phaseLiveBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium">Start Round</button>
+            <button id="phaseReviewBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium">Review</button>
+          </div>
+        </div>
+        <div class="mt-4 grid gap-4 lg:grid-cols-4">
+          <label class="block rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+            <span class="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Auth Role</span>
+            <select id="authRoleSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="teacher">Teacher</option>
+              <option value="student">Student</option>
+            </select>
+          </label>
+          <label class="block rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+            <span class="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Student Identity</span>
+            <select id="studentSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+          </label>
+          <div class="rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Session State</p>
+            <p id="sessionStatusLabel" class="mt-1 text-sm font-semibold text-slate-700"></p>
+            <button id="launchSessionBtn" class="mt-2 w-full rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Launch Session</button>
+          </div>
+          <div class="rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Prompt Flow</p>
+            <p id="promptMeta" class="mt-1 text-sm text-slate-700"></p>
+            <button id="nextPromptBtn" class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">Next Prompt</button>
+          </div>
+        </div>
+        <div class="mt-4 grid gap-4 lg:grid-cols-3">
+          <div class="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+            <h3 class="text-sm font-bold">Class Roster</h3>
+            <ul id="rosterList" class="mt-3 space-y-2 text-sm"></ul>
+          </div>
+          <div class="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+            <h3 class="text-sm font-bold">Stable Pairs</h3>
+            <ul id="pairList" class="mt-3 space-y-2 text-sm"></ul>
+          </div>
+          <div class="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+            <h3 class="text-sm font-bold">Live Submission (Link Lab)</h3>
+            <textarea id="connectionInput" rows="2" class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="Connection"></textarea>
+            <textarea id="differenceInput" rows="2" class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="Difference"></textarea>
+            <textarea id="exampleInput" rows="2" class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="Example"></textarea>
+            <button id="submitResponseBtn" class="mt-2 w-full rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Submit & Score</button>
+            <p id="submissionResult" class="mt-2 text-xs text-slate-600"></p>
+          </div>
+        </div>
+      `;
+      document.querySelector('main').insertBefore(panel, document.querySelector('main').firstChild);
+    };
+
+    const renderRoster = () => {
+      const rosterList = document.getElementById('rosterList');
+      const studentSelect = document.getElementById('studentSelect');
+      const activeClass = getCurrentClass();
+
+      rosterList.innerHTML = '';
+      studentSelect.innerHTML = '';
+
+      activeClass.roster.forEach((student) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2';
+        li.innerHTML = `<span>${student.name}</span><span class="rounded-full px-2 py-0.5 text-xs font-semibold ${bandBadgeClass[student.band]}">${student.band}</span>`;
+        rosterList.appendChild(li);
+
+        const option = document.createElement('option');
+        option.value = student.id;
+        option.textContent = student.name;
+        studentSelect.appendChild(option);
+      });
+      studentSelect.value = appState.auth.studentId;
+    };
+
+    const studentNameById = (studentId) => getCurrentClass().roster.find((student) => student.id === studentId)?.name ?? 'Unknown';
+
+    const renderPairs = () => {
+      const pairList = document.getElementById('pairList');
+      pairList.innerHTML = '';
+      getCurrentClass().stablePairs.forEach((pair) => {
+        const li = document.createElement('li');
+        li.className = 'rounded-xl border border-slate-200 px-3 py-2';
+        li.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-medium">${studentNameById(pair.members[0])} + ${studentNameById(pair.members[1])}</span>
+            <span class="text-xs font-semibold text-slate-500">${pair.score} pts</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">${pair.submissions.length} submissions</p>
+        `;
+        pairList.appendChild(li);
+      });
+    };
+
+    const renderSessionState = () => {
+      const session = getActiveSession();
+      const currentPrompt = getCurrentPrompt();
+      document.getElementById('sessionStatusLabel').textContent = `${session.status.toUpperCase()} • ${appState.gameFlow.phase}`;
+      document.getElementById('promptMeta').textContent = `${currentPrompt.unit} · ${currentPrompt.skill}`;
+      updateGlobalSummary();
+    };
+
+    const setPhase = (phase) => {
+      appState.gameFlow.phase = phase;
+      if (phase === 'live') {
+        appState.gameFlow.timerRunning = true;
+        startTimer();
+      } else {
+        appState.gameFlow.timerRunning = false;
+        stopTimer();
+      }
+      renderSessionState();
+    };
+
+    const startTimer = () => {
+      stopTimer();
+      roundTimer = setInterval(() => {
+        if (!appState.gameFlow.timerRunning) return;
+        appState.gameFlow.timerRemaining -= 1;
+        updateGlobalSummary();
+        if (appState.gameFlow.timerRemaining <= 0) {
+          appState.gameFlow.timerRemaining = 0;
+          appState.gameFlow.phase = 'review';
+          appState.gameFlow.timerRunning = false;
+          stopTimer();
+          renderSessionState();
+        }
+      }, 1000);
+    };
+
+    const stopTimer = () => {
+      if (roundTimer) {
+        clearInterval(roundTimer);
+        roundTimer = null;
+      }
+    };
+
+    const scoreSubmission = ({ connection, difference, example }) => {
+      let score = 0;
+      if (connection.trim().length > 20) score += 2;
+      if (difference.trim().length > 20) score += 2;
+      if (example.trim().length > 25) score += 2;
+      return score;
+    };
+
+    const submitPairResponse = () => {
+      const connection = document.getElementById('connectionInput').value;
+      const difference = document.getElementById('differenceInput').value;
+      const example = document.getElementById('exampleInput').value;
+      const pair = getCurrentClass().stablePairs.find((p) => p.id === appState.gameFlow.pairTurnId);
+      const points = scoreSubmission({ connection, difference, example });
+      const submission = {
+        id: `sub_${Date.now()}`,
+        pairId: pair.id,
+        promptId: appState.gameFlow.currentPromptId,
+        round: appState.gameFlow.roundIndex + 1,
+        response: { connection, difference, example },
+        score: points,
+        createdAt: new Date().toISOString()
+      };
+      pair.submissions.push(submission);
+      pair.score += points;
+
+      document.getElementById('submissionResult').textContent = `Scored ${points}/6 points. Pair total: ${pair.score}.`;
+      setPhase('review');
+      renderPairs();
+    };
+
+    const rotatePrompt = () => {
+      const prompts = appState.promptBank['link-lab'];
+      const currentIdx = prompts.findIndex((prompt) => prompt.id === appState.gameFlow.currentPromptId);
+      const nextIdx = (currentIdx + 1) % prompts.length;
+      appState.gameFlow.currentPromptId = prompts[nextIdx].id;
+      appState.gameFlow.roundIndex = (appState.gameFlow.roundIndex + 1) % getActiveSession().rounds;
+      appState.gameFlow.timerRemaining = getActiveSession().roundDurationSec;
+      renderSessionState();
+    };
+
+    const attachPrototypeHandlers = () => {
+      document.getElementById('authRoleSelect').addEventListener('change', (event) => {
+        appState.auth.role = event.target.value;
+        renderSessionState();
+      });
+      document.getElementById('studentSelect').addEventListener('change', (event) => {
+        appState.auth.studentId = event.target.value;
+      });
+      document.getElementById('launchSessionBtn').addEventListener('click', () => {
+        const session = getActiveSession();
+        session.status = 'live';
+        appState.gameFlow.timerRemaining = session.roundDurationSec;
+        setPhase('live');
+      });
+      document.getElementById('nextPromptBtn').addEventListener('click', rotatePrompt);
+      document.getElementById('submitResponseBtn').addEventListener('click', submitPairResponse);
+      document.getElementById('phaseLobbyBtn').addEventListener('click', () => setPhase('lobby'));
+      document.getElementById('phaseLiveBtn').addEventListener('click', () => setPhase('live'));
+      document.getElementById('phaseReviewBtn').addEventListener('click', () => setPhase('review'));
+    };
+
     document.querySelectorAll('[data-nav]').forEach((btn) => {
       btn.addEventListener('click', () => setActiveView(btn.dataset.nav));
     });
@@ -952,15 +1267,12 @@
       document.getElementById('mobileMenu').classList.toggle('hidden');
     });
 
-    setActiveView(state.activeView);
-
-    // TODO Phase 2+
-    // 1. Replace mock data with Firebase / Firestore collections.
-    // 2. Add auth roles for teacher vs. student pair mode.
-    // 3. Build prompt banks by unit/topic/skill.
-    // 4. Add live room sync, timers, and submission handling.
-    // 5. Add analytics pipeline for mastery and reteach recommendations.
-    // 6. Add accessibility enhancements: keyboard shortcuts, aria-live timer regions, reduced-motion support.
+    setActiveView(appState.ui.activeView);
+    renderPrototypePanel();
+    renderRoster();
+    renderPairs();
+    renderSessionState();
+    attachPrototypeHandlers();
   </script>
 </body>
 </html>

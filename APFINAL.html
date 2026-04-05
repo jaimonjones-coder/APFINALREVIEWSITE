@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AP Psychology Review MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(15, 23, 42, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    [data-view] { display: none; }
+    [data-view].active { display: block; }
+    .scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased">
+  <div id="app" class="min-h-screen">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white shadow-soft">Ψ</div>
+          <div>
+            <h1 class="text-lg font-bold tracking-tight">AP Psychology Review MVP</h1>
+            <p class="text-xs text-slate-500">Teacher dashboard, pair lobby, and Phase 1 game suite</p>
+          </div>
+        </div>
+        <div class="hidden items-center gap-2 md:flex">
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50" data-nav="teacher-dashboard">Teacher Dashboard</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50" data-nav="session-builder">Session Builder</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50" data-nav="pair-lobby">Pair Lobby</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50" data-nav="time-machine">Time Machine</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50" data-nav="brain-dump">Brain Dump</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50" data-nav="link-lab">Link Lab</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50" data-nav="bucket-builder">Bucket Builder</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 sm:inline-flex">MVP Phase 1</span>
+          <button id="mobileMenuToggle" class="inline-flex rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50 md:hidden">Menu</button>
+        </div>
+      </div>
+      <div id="mobileMenu" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div class="grid grid-cols-2 gap-2">
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-left hover:bg-slate-50" data-nav="teacher-dashboard">Teacher Dashboard</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-left hover:bg-slate-50" data-nav="session-builder">Session Builder</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-left hover:bg-slate-50" data-nav="pair-lobby">Pair Lobby</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-left hover:bg-slate-50" data-nav="time-machine">Time Machine</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-left hover:bg-slate-50" data-nav="brain-dump">Brain Dump</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-left hover:bg-slate-50" data-nav="link-lab">Link Lab</button>
+          <button class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-left hover:bg-slate-50" data-nav="bucket-builder">Bucket Builder</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Shared utility bar -->
+      <section class="mb-6 grid gap-4 lg:grid-cols-[1.2fr_1fr_1fr_1fr]">
+        <div class="rounded-3xl bg-white p-4 shadow-soft ring-1 ring-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Current Session</p>
+          <div class="mt-2 flex items-center justify-between gap-3">
+            <div>
+              <h2 id="globalSessionTitle" class="text-lg font-bold">Mixed Review Sprint</h2>
+              <p id="globalSessionMeta" class="text-sm text-slate-500">Mixed Units • Practice 1 + 4 • 20 minutes</p>
+            </div>
+            <button class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700" data-nav="session-builder">Edit Session</button>
+          </div>
+        </div>
+        <div class="rounded-3xl bg-white p-4 shadow-soft ring-1 ring-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Timer</p>
+          <p id="globalTimer" class="mt-2 text-3xl font-bold tracking-tight">12:00</p>
+          <p class="mt-1 text-sm text-slate-500">Shared round timer placeholder</p>
+        </div>
+        <div class="rounded-3xl bg-white p-4 shadow-soft ring-1 ring-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Pairs Active</p>
+          <p class="mt-2 text-3xl font-bold tracking-tight">14</p>
+          <p class="mt-1 text-sm text-slate-500">12 submitted • 2 in progress</p>
+        </div>
+        <div class="rounded-3xl bg-white p-4 shadow-soft ring-1 ring-slate-200">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Reteach Alert</p>
+          <p class="mt-2 text-base font-semibold">Operant conditioning vs. observational learning</p>
+          <p class="mt-1 text-sm text-slate-500">Most-missed concept from last round</p>
+        </div>
+      </section>
+
+      <!-- Teacher Dashboard -->
+      <section data-view="teacher-dashboard" class="active space-y-6">
+        <div class="grid gap-6 xl:grid-cols-[1.25fr_0.95fr]">
+          <div class="space-y-6">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <h2 class="text-2xl font-bold tracking-tight">Teacher Dashboard</h2>
+                  <p class="mt-1 text-sm text-slate-500">Manage classes, pairings, mastery trends, and live review sessions.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700" data-nav="session-builder">Create Session</button>
+                  <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Assign Stable Pairs</button>
+                  <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Randomize Within Bands</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <article class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Classes</p>
+                <p class="mt-2 text-3xl font-bold">3</p>
+                <p class="mt-1 text-sm text-slate-500">AP Psych A, B, and C</p>
+              </article>
+              <article class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Students</p>
+                <p class="mt-2 text-3xl font-bold">82</p>
+                <p class="mt-1 text-sm text-slate-500">79 active this week</p>
+              </article>
+              <article class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Pairs</p>
+                <p class="mt-2 text-3xl font-bold">41</p>
+                <p class="mt-1 text-sm text-slate-500">35 stable • 6 flex</p>
+              </article>
+              <article class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Review Accuracy</p>
+                <p class="mt-2 text-3xl font-bold">74%</p>
+                <p class="mt-1 text-sm text-slate-500">Up 6% over 5 sessions</p>
+              </article>
+            </div>
+
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <h3 class="text-lg font-bold">Class Pairing Matrix</h3>
+                  <p class="text-sm text-slate-500">Keep partner work fair and productive by pairing within ability bands.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <select class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option>AP Psychology A</option>
+                    <option>AP Psychology B</option>
+                    <option>AP Psychology C</option>
+                  </select>
+                  <select class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option>Mixed Review</option>
+                    <option>Unit 1</option>
+                    <option>Unit 2</option>
+                    <option>Unit 3</option>
+                    <option>Unit 4</option>
+                    <option>Unit 5</option>
+                    <option>Unit 6</option>
+                    <option>Unit 7</option>
+                    <option>Unit 8</option>
+                    <option>Unit 9</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200">
+                <div class="overflow-x-auto scrollbar-thin">
+                  <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50">
+                      <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-slate-600">Student</th>
+                        <th class="px-4 py-3 text-left font-semibold text-slate-600">Band</th>
+                        <th class="px-4 py-3 text-left font-semibold text-slate-600">Suggested Partner</th>
+                        <th class="px-4 py-3 text-left font-semibold text-slate-600">Recent Strength</th>
+                        <th class="px-4 py-3 text-left font-semibold text-slate-600">Recent Gap</th>
+                        <th class="px-4 py-3 text-left font-semibold text-slate-600">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white">
+                      <tr>
+                        <td class="px-4 py-3 font-medium">Ava M.</td>
+                        <td class="px-4 py-3"><span class="rounded-full bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">High</span></td>
+                        <td class="px-4 py-3">Noah R.</td>
+                        <td class="px-4 py-3">Argumentation</td>
+                        <td class="px-4 py-3">Data interpretation</td>
+                        <td class="px-4 py-3"><button class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Lock Pair</button></td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-medium">Jordan K.</td>
+                        <td class="px-4 py-3"><span class="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">Middle</span></td>
+                        <td class="px-4 py-3">Zuri P.</td>
+                        <td class="px-4 py-3">Concept application</td>
+                        <td class="px-4 py-3">Research methods</td>
+                        <td class="px-4 py-3"><button class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Swap</button></td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-medium">Liam S.</td>
+                        <td class="px-4 py-3"><span class="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">Support</span></td>
+                        <td class="px-4 py-3">Mia T.</td>
+                        <td class="px-4 py-3">Recall</td>
+                        <td class="px-4 py-3">Explanation</td>
+                        <td class="px-4 py-3"><button class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Edit</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-bold">Live Session Monitor</h3>
+                  <p class="text-sm text-slate-500">Track which pairs are done, who needs help, and what concepts are trending as misses.</p>
+                </div>
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Refresh</button>
+              </div>
+              <div class="mt-5 grid gap-4 lg:grid-cols-3">
+                <article class="rounded-2xl border border-slate-200 p-4">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-semibold">Pair 01 · Ava + Noah</h4>
+                    <span class="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">Submitted</span>
+                  </div>
+                  <p class="mt-2 text-sm text-slate-500">Game: Link Lab</p>
+                  <p class="mt-2 text-sm">Missed difference between negative reinforcement and punishment.</p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 p-4">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-semibold">Pair 07 · Jordan + Zuri</h4>
+                    <span class="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">In Progress</span>
+                  </div>
+                  <p class="mt-2 text-sm text-slate-500">Game: Brain Dump</p>
+                  <p class="mt-2 text-sm">Confidence low on biological bases of behavior.</p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 p-4">
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-semibold">Pair 11 · Liam + Mia</h4>
+                    <span class="rounded-full bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700">Needs Check</span>
+                  </div>
+                  <p class="mt-2 text-sm text-slate-500">Game: Bucket Builder</p>
+                  <p class="mt-2 text-sm">Likely confusing standard deviation with reliability.</p>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <aside class="space-y-6">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <h3 class="text-lg font-bold">Mastery Snapshot</h3>
+              <p class="mt-1 text-sm text-slate-500">Quick breakdown by AP Psychology practice area.</p>
+              <div class="mt-5 space-y-4">
+                <div>
+                  <div class="mb-1 flex items-center justify-between text-sm">
+                    <span class="font-medium">Practice 1 · Concept Application</span>
+                    <span>81%</span>
+                  </div>
+                  <div class="h-3 rounded-full bg-slate-200"><div class="h-3 w-[81%] rounded-full bg-indigo-600"></div></div>
+                </div>
+                <div>
+                  <div class="mb-1 flex items-center justify-between text-sm">
+                    <span class="font-medium">Practice 2 · Research Methods</span>
+                    <span>68%</span>
+                  </div>
+                  <div class="h-3 rounded-full bg-slate-200"><div class="h-3 w-[68%] rounded-full bg-amber-500"></div></div>
+                </div>
+                <div>
+                  <div class="mb-1 flex items-center justify-between text-sm">
+                    <span class="font-medium">Practice 3 · Data Interpretation</span>
+                    <span>62%</span>
+                  </div>
+                  <div class="h-3 rounded-full bg-slate-200"><div class="h-3 w-[62%] rounded-full bg-rose-500"></div></div>
+                </div>
+                <div>
+                  <div class="mb-1 flex items-center justify-between text-sm">
+                    <span class="font-medium">Practice 4 · Argumentation</span>
+                    <span>77%</span>
+                  </div>
+                  <div class="h-3 rounded-full bg-slate-200"><div class="h-3 w-[77%] rounded-full bg-emerald-600"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <h3 class="text-lg font-bold">Most-Missed Topics</h3>
+              <div class="mt-4 space-y-3 text-sm">
+                <div class="flex items-start justify-between gap-3 rounded-2xl bg-slate-50 px-3 py-3">
+                  <div>
+                    <p class="font-semibold">Classical vs. operant conditioning</p>
+                    <p class="text-slate-500">Unit 4 · Learning</p>
+                  </div>
+                  <span class="font-semibold text-rose-600">41%</span>
+                </div>
+                <div class="flex items-start justify-between gap-3 rounded-2xl bg-slate-50 px-3 py-3">
+                  <div>
+                    <p class="font-semibold">Independent variable vs. control condition</p>
+                    <p class="text-slate-500">Unit 1 · Research Methods</p>
+                  </div>
+                  <span class="font-semibold text-rose-600">37%</span>
+                </div>
+                <div class="flex items-start justify-between gap-3 rounded-2xl bg-slate-50 px-3 py-3">
+                  <div>
+                    <p class="font-semibold">Schachter-Singer vs. James-Lange</p>
+                    <p class="text-slate-500">Unit 7 · Motivation, Emotion, Personality</p>
+                  </div>
+                  <span class="font-semibold text-rose-600">33%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <h3 class="text-lg font-bold">Suggested Next Moves</h3>
+              <ul class="mt-4 space-y-3 text-sm text-slate-700">
+                <li class="rounded-2xl bg-indigo-50 px-3 py-3">Launch a 6-minute Link Lab on reinforcement, punishment, and shaping.</li>
+                <li class="rounded-2xl bg-amber-50 px-3 py-3">Regroup 4 pairs that are below 60% on Practice 2.</li>
+                <li class="rounded-2xl bg-emerald-50 px-3 py-3">Use Bucket Builder to push stronger pairs into explanation and argumentation.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Session Builder -->
+      <section data-view="session-builder" class="space-y-6">
+        <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight">Session Builder</h2>
+              <p class="mt-1 text-sm text-slate-500">Build a review session quickly, then launch it to partner rooms.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Save Draft</button>
+              <button class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Launch Session</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+          <form class="space-y-6 rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+            <div class="grid gap-5 md:grid-cols-2">
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Session Title</span>
+                <input type="text" value="Mixed Review Sprint" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Class Section</span>
+                <select class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                  <option>AP Psychology A</option>
+                  <option>AP Psychology B</option>
+                  <option>AP Psychology C</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Game Type</span>
+                <select class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                  <option>Time Machine Sprint</option>
+                  <option>Brain Dump Blast</option>
+                  <option>Link Lab</option>
+                  <option>Bucket Builder</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Mode</span>
+                <select class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                  <option>Pair Challenge</option>
+                  <option>Class Challenge</option>
+                  <option>Bell-Ringer</option>
+                  <option>Station Rotation</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Unit Scope</span>
+                <select class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                  <option>Mixed Cumulative Review</option>
+                  <option>Unit 1</option>
+                  <option>Unit 2</option>
+                  <option>Unit 3</option>
+                  <option>Unit 4</option>
+                  <option>Unit 5</option>
+                  <option>Unit 6</option>
+                  <option>Unit 7</option>
+                  <option>Unit 8</option>
+                  <option>Unit 9</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Practice Focus</span>
+                <select class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                  <option>Practice 1 + 4</option>
+                  <option>Practice 1 Only</option>
+                  <option>Practice 2 Only</option>
+                  <option>Practice 3 Only</option>
+                  <option>Practice 4 Only</option>
+                  <option>Practice 2 + 3</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Rounds</span>
+                <input type="number" value="3" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Timer Per Round (minutes)</span>
+                <input type="number" value="6" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+              </label>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-bold">Prompt Controls</h3>
+              <div class="mt-4 grid gap-4 md:grid-cols-2">
+                <label class="flex items-center gap-3 rounded-2xl border border-slate-200 p-4">
+                  <input type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span class="text-sm font-medium">Show hints</span>
+                </label>
+                <label class="flex items-center gap-3 rounded-2xl border border-slate-200 p-4">
+                  <input type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span class="text-sm font-medium">Collect written responses</span>
+                </label>
+                <label class="flex items-center gap-3 rounded-2xl border border-slate-200 p-4">
+                  <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span class="text-sm font-medium">Show answer after each round</span>
+                </label>
+                <label class="flex items-center gap-3 rounded-2xl border border-slate-200 p-4">
+                  <input type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span class="text-sm font-medium">Track confidence rating</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-lg font-bold">Content Filters</h3>
+              <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <button type="button" class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-left hover:bg-slate-100">Research methods</button>
+                <button type="button" class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-left hover:bg-slate-100">Learning and conditioning</button>
+                <button type="button" class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-left hover:bg-slate-100">Memory and cognition</button>
+                <button type="button" class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-left hover:bg-slate-100">Biological bases</button>
+                <button type="button" class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-left hover:bg-slate-100">Social psychology</button>
+                <button type="button" class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-left hover:bg-slate-100">Abnormal and treatment</button>
+              </div>
+            </div>
+          </form>
+
+          <aside class="space-y-6">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <h3 class="text-lg font-bold">Live Preview</h3>
+              <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Session Card</p>
+                <h4 class="mt-2 text-xl font-bold">Mixed Review Sprint</h4>
+                <p class="mt-1 text-sm text-slate-500">Brain Dump Blast · AP Psychology A</p>
+                <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+                  <div class="rounded-xl bg-white p-3 ring-1 ring-slate-200"><span class="block text-slate-500">Rounds</span><strong>3</strong></div>
+                  <div class="rounded-xl bg-white p-3 ring-1 ring-slate-200"><span class="block text-slate-500">Timer</span><strong>6 min</strong></div>
+                  <div class="rounded-xl bg-white p-3 ring-1 ring-slate-200"><span class="block text-slate-500">Scope</span><strong>Mixed</strong></div>
+                  <div class="rounded-xl bg-white p-3 ring-1 ring-slate-200"><span class="block text-slate-500">Practice</span><strong>P1 + P4</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <h3 class="text-lg font-bold">Launch Checklist</h3>
+              <ul class="mt-4 space-y-3 text-sm">
+                <li class="rounded-2xl bg-emerald-50 px-3 py-3">Pairs assigned and checked</li>
+                <li class="rounded-2xl bg-emerald-50 px-3 py-3">Prompt bank available for selected scope</li>
+                <li class="rounded-2xl bg-amber-50 px-3 py-3">Answer reveal setting should match your lesson goal</li>
+                <li class="rounded-2xl bg-slate-50 px-3 py-3">Teacher debrief slides can be linked here later</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Pair Lobby -->
+      <section data-view="pair-lobby" class="space-y-6">
+        <div class="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+          <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+            <h2 class="text-2xl font-bold tracking-tight">Pair Lobby</h2>
+            <p class="mt-1 text-sm text-slate-500">Students join a shared room, confirm partners, and wait for launch.</p>
+            <form class="mt-6 space-y-4">
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Class Code</span>
+                <input type="text" placeholder="Enter class code" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Student Name</span>
+                <input type="text" placeholder="Enter your name" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Assigned Partner</span>
+                <select class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                  <option>Noah R.</option>
+                  <option>Zuri P.</option>
+                  <option>Mia T.</option>
+                </select>
+              </label>
+              <button type="button" class="w-full rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Join Pair Room</button>
+            </form>
+          </div>
+
+          <div class="space-y-6">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-bold">Pair Room Status</h3>
+                  <p class="text-sm text-slate-500">One Chromebook per pair. Switch driver and coach roles every round.</p>
+                </div>
+                <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">Waiting for launch</span>
+              </div>
+              <div class="mt-5 grid gap-4 md:grid-cols-2">
+                <article class="rounded-2xl border border-slate-200 p-4">
+                  <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Partner 1</p>
+                  <h4 class="mt-2 text-xl font-bold">Ava M.</h4>
+                  <p class="mt-1 text-sm text-slate-500">Role this round: Driver</p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 p-4">
+                  <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Partner 2</p>
+                  <h4 class="mt-2 text-xl font-bold">Noah R.</h4>
+                  <p class="mt-1 text-sm text-slate-500">Role this round: Coach</p>
+                </article>
+              </div>
+              <div class="mt-5 rounded-2xl bg-slate-50 p-4">
+                <p class="text-sm font-semibold">Current Session</p>
+                <p class="mt-1 text-sm text-slate-500">Mixed Review Sprint · Link Lab · 3 rounds</p>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <h3 class="text-lg font-bold">Confidence Check</h3>
+              <p class="mt-1 text-sm text-slate-500">How ready do you feel on this content before the game begins?</p>
+              <div class="mt-4 grid gap-3 sm:grid-cols-3">
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-4 text-sm font-semibold hover:bg-slate-50">Ready</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-4 text-sm font-semibold hover:bg-slate-50">Okay</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-4 text-sm font-semibold hover:bg-slate-50">Shaky</button>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <h3 class="text-lg font-bold">Team Progress</h3>
+              <div class="mt-4 grid gap-4 md:grid-cols-3">
+                <div class="rounded-2xl bg-indigo-50 p-4">
+                  <p class="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">Streak</p>
+                  <p class="mt-2 text-3xl font-bold text-indigo-900">4</p>
+                </div>
+                <div class="rounded-2xl bg-emerald-50 p-4">
+                  <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Accuracy</p>
+                  <p class="mt-2 text-3xl font-bold text-emerald-900">78%</p>
+                </div>
+                <div class="rounded-2xl bg-amber-50 p-4">
+                  <p class="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">Badge</p>
+                  <p class="mt-2 text-lg font-bold text-amber-900">Memory Movers</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shared Game Shell Pattern -->
+      <template id="gameShellTemplate">
+        <div class="grid gap-6 xl:grid-cols-[0.9fr_1.2fr_0.7fr]">
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Prompt</p>
+              <h3 class="mt-2 text-xl font-bold">Game Title</h3>
+              <p class="mt-2 text-sm text-slate-600">Game prompt goes here.</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Round</p>
+              <p class="mt-2 text-3xl font-bold">1 / 3</p>
+              <p class="mt-1 text-sm text-slate-500">Practice 1 + 4 • Unit Mixed</p>
+            </div>
+          </aside>
+          <section class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200"></section>
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Team Score</p>
+              <p class="mt-2 text-3xl font-bold">420</p>
+              <p class="mt-1 text-sm text-slate-500">Streak 3 • Rank 4th</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Actions</p>
+              <div class="mt-4 grid gap-3">
+                <button class="rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Submit</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">Hint</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">Challenge Another Pair</button>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Reflection</p>
+              <p class="mt-2 text-sm text-slate-600">Confidence and error analysis can live here after submit.</p>
+            </div>
+          </aside>
+        </div>
+      </template>
+
+      <!-- Time Machine -->
+      <section data-view="time-machine" class="space-y-6">
+        <div class="grid gap-6 xl:grid-cols-[0.88fr_1.24fr_0.68fr]">
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Prompt</p>
+              <h2 class="mt-2 text-2xl font-bold tracking-tight">Time Machine Sprint</h2>
+              <p class="mt-2 text-sm text-slate-600">Recall one strong fact from three different time windows: recent, middle, and distant learning.</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Round</p>
+              <p class="mt-2 text-3xl font-bold">1 / 3</p>
+              <p class="mt-1 text-sm text-slate-500">Mixed Review • Retrieval + explanation</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Directions</p>
+              <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-600">
+                <li>Write one accurate idea for each time window.</li>
+                <li>Label the likely unit or topic.</li>
+                <li>Mark your least confident response.</li>
+              </ol>
+            </div>
+          </aside>
+
+          <section class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+            <div class="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold">Recall Board</h3>
+                <p class="text-sm text-slate-500">Use complete ideas, not single-word fragments.</p>
+              </div>
+              <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Generate New Prompts</button>
+            </div>
+            <div class="grid gap-4 md:grid-cols-3">
+              <label class="block rounded-2xl border border-slate-200 p-4">
+                <span class="text-sm font-semibold">Recent Learning</span>
+                <p class="mt-1 text-xs text-slate-500">From the last week or unit</p>
+                <textarea rows="8" class="mt-3 w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Type one accurate concept, study, or explanation..."></textarea>
+              </label>
+              <label class="block rounded-2xl border border-slate-200 p-4">
+                <span class="text-sm font-semibold">Middle Learning</span>
+                <p class="mt-1 text-xs text-slate-500">From earlier in the semester</p>
+                <textarea rows="8" class="mt-3 w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Type one accurate concept, study, or explanation..."></textarea>
+              </label>
+              <label class="block rounded-2xl border border-slate-200 p-4">
+                <span class="text-sm font-semibold">Distant Learning</span>
+                <p class="mt-1 text-xs text-slate-500">From the start of the course</p>
+                <textarea rows="8" class="mt-3 w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Type one accurate concept, study, or explanation..."></textarea>
+              </label>
+            </div>
+            <div class="mt-5 grid gap-4 md:grid-cols-2">
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Least Confident Response</span>
+                <select class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                  <option>Recent Learning</option>
+                  <option>Middle Learning</option>
+                  <option>Distant Learning</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">What topic is hardest right now?</span>
+                <input type="text" placeholder="Example: research methods" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+              </label>
+            </div>
+          </section>
+
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Team Score</p>
+              <p class="mt-2 text-3xl font-bold">240</p>
+              <p class="mt-1 text-sm text-slate-500">2 correct streak</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Actions</p>
+              <div class="mt-4 grid gap-3">
+                <button class="rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Submit Recall</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">Use Hint</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">View Example Response</button>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Feedback</p>
+              <p class="mt-2 text-sm text-slate-600">After submission, show strongest response, missed concept, and a confidence reflection here.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Brain Dump -->
+      <section data-view="brain-dump" class="space-y-6">
+        <div class="grid gap-6 xl:grid-cols-[0.88fr_1.24fr_0.68fr]">
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Prompt</p>
+              <h2 class="mt-2 text-2xl font-bold tracking-tight">Brain Dump Blast</h2>
+              <p class="mt-2 text-sm text-slate-600">List everything you know about the target category, then merge and improve as a pair.</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Target Category</p>
+              <p class="mt-2 text-xl font-bold">Memory Models and Processes</p>
+              <p class="mt-1 text-sm text-slate-500">Practice 1 + 4</p>
+            </div>
+          </aside>
+
+          <section class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+            <div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <h3 class="text-lg font-bold">Private Then Shared Recall</h3>
+                <p class="text-sm text-slate-500">Keep the independent phase first, then compare and strengthen together.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Independent Phase</button>
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Merge Phase</button>
+              </div>
+            </div>
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="block rounded-2xl border border-slate-200 p-4">
+                <span class="text-sm font-semibold">Student 1 Recall</span>
+                <textarea rows="12" class="mt-3 w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Type all terms, examples, and explanations you remember..."></textarea>
+              </label>
+              <label class="block rounded-2xl border border-slate-200 p-4">
+                <span class="text-sm font-semibold">Student 2 Recall</span>
+                <textarea rows="12" class="mt-3 w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Type all terms, examples, and explanations you remember..."></textarea>
+              </label>
+            </div>
+            <div class="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4">
+              <div class="flex items-center justify-between gap-3">
+                <h4 class="font-semibold">Merged Pair Response</h4>
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Auto-Merge Draft</button>
+              </div>
+              <textarea rows="8" class="mt-3 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Combine ideas, add missing concepts, and improve weak wording..."></textarea>
+            </div>
+          </section>
+
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Tracker</p>
+              <div class="mt-3 space-y-3 text-sm">
+                <div class="flex justify-between"><span>Unique ideas</span><strong>14</strong></div>
+                <div class="flex justify-between"><span>Must-know hits</span><strong>9 / 12</strong></div>
+                <div class="flex justify-between"><span>Examples used</span><strong>4</strong></div>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Actions</p>
+              <div class="mt-4 grid gap-3">
+                <button class="rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Submit Dump</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">Show Must-Know Terms</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">Confidence Check</button>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Common Misses</p>
+              <ul class="mt-3 space-y-2 text-sm text-slate-600">
+                <li>Encoding vs. effortful processing</li>
+                <li>Echoic vs. iconic memory</li>
+                <li>Retrieval cues vs. priming</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Link Lab -->
+      <section data-view="link-lab" class="space-y-6">
+        <div class="grid gap-6 xl:grid-cols-[0.88fr_1.24fr_0.68fr]">
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Prompt</p>
+              <h2 class="mt-2 text-2xl font-bold tracking-tight">Link Lab</h2>
+              <p class="mt-2 text-sm text-slate-600">Connect two concepts accurately. State a connection, a difference, and one example.</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Current Pair</p>
+              <p class="mt-2 text-xl font-bold">Negative Reinforcement + Punishment</p>
+              <p class="mt-1 text-sm text-slate-500">Unit 4 • Learning</p>
+            </div>
+          </aside>
+
+          <section class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+            <div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <h3 class="text-lg font-bold">Concept Grid</h3>
+                <p class="text-sm text-slate-500">In production, this can become a true 6x6 randomizer and concept bank.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Roll Dice</button>
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Hard Mode</button>
+              </div>
+            </div>
+            <div class="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+              <button class="rounded-2xl border border-slate-300 bg-white px-3 py-4 text-sm font-medium hover:bg-slate-50">Classical Conditioning</button>
+              <button class="rounded-2xl border-2 border-indigo-500 bg-indigo-50 px-3 py-4 text-sm font-semibold text-indigo-800">Negative Reinforcement</button>
+              <button class="rounded-2xl border border-slate-300 bg-white px-3 py-4 text-sm font-medium hover:bg-slate-50">Shaping</button>
+              <button class="rounded-2xl border border-slate-300 bg-white px-3 py-4 text-sm font-medium hover:bg-slate-50">Observational Learning</button>
+              <button class="rounded-2xl border border-slate-300 bg-white px-3 py-4 text-sm font-medium hover:bg-slate-50">Generalization</button>
+              <button class="rounded-2xl border-2 border-indigo-500 bg-indigo-50 px-3 py-4 text-sm font-semibold text-indigo-800">Punishment</button>
+            </div>
+            <div class="mt-5 grid gap-4">
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Connection</span>
+                <textarea rows="3" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Explain what these two concepts have in common..."></textarea>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Difference</span>
+                <textarea rows="3" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Explain how the concepts are different..."></textarea>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold">Example or Scenario</span>
+                <textarea rows="4" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Provide a concrete scenario that shows the concepts accurately..."></textarea>
+              </label>
+            </div>
+          </section>
+
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Scoring Focus</p>
+              <ul class="mt-3 space-y-2 text-sm text-slate-600">
+                <li>Accurate relationship</li>
+                <li>Clear distinction</li>
+                <li>Valid example</li>
+              </ul>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Actions</p>
+              <div class="mt-4 grid gap-3">
+                <button class="rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Submit Link</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">Use Sentence Stem</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">Challenge Another Pair</button>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Sentence Stems</p>
+              <ul class="mt-3 space-y-2 text-sm text-slate-600">
+                <li>Both concepts involve...</li>
+                <li>They differ because...</li>
+                <li>A scenario showing both would be...</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Bucket Builder -->
+      <section data-view="bucket-builder" class="space-y-6">
+        <div class="grid gap-6 xl:grid-cols-[0.88fr_1.24fr_0.68fr]">
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Prompt</p>
+              <h2 class="mt-2 text-2xl font-bold tracking-tight">Bucket Builder</h2>
+              <p class="mt-2 text-sm text-slate-600">Use all assigned terms accurately in a scenario-based written response.</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Scenario</p>
+              <p class="mt-2 text-sm text-slate-700">A student keeps checking a phone during studying, then struggles to remember key terms during a unit quiz.</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Terms Drawn</p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <span class="rounded-full bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700">Encoding</span>
+                <span class="rounded-full bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700">Working Memory</span>
+                <span class="rounded-full bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700">Retrieval Cue</span>
+                <span class="rounded-full bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700">Interference</span>
+              </div>
+            </div>
+          </aside>
+
+          <section class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+            <div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <h3 class="text-lg font-bold">Scenario Response</h3>
+                <p class="text-sm text-slate-500">Write a paragraph that applies all terms accurately, not just definitions in a list.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Redraw One Term</button>
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">New Scenario</button>
+              </div>
+            </div>
+            <label class="block">
+              <span class="mb-2 block text-sm font-semibold">Written Response</span>
+              <textarea rows="14" class="w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm leading-6 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder="Write your paragraph here..."></textarea>
+            </label>
+            <div class="mt-5 grid gap-4 md:grid-cols-2">
+              <div class="rounded-2xl border border-slate-200 p-4">
+                <h4 class="font-semibold">Self-Check</h4>
+                <div class="mt-3 space-y-3 text-sm">
+                  <label class="flex items-center gap-3"><input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" /> We used every term.</label>
+                  <label class="flex items-center gap-3"><input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" /> We applied terms to the scenario.</label>
+                  <label class="flex items-center gap-3"><input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" /> We explained, not just defined.</label>
+                  <label class="flex items-center gap-3"><input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" /> Our wording is scientifically accurate.</label>
+                </div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 p-4">
+                <h4 class="font-semibold">Mini Rubric</h4>
+                <ul class="mt-3 space-y-2 text-sm text-slate-600">
+                  <li>1 point: all terms used</li>
+                  <li>1 point: scenario connection is clear</li>
+                  <li>1 point: explanation is accurate</li>
+                  <li>1 point: no major misconceptions</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <aside class="space-y-4">
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Actions</p>
+              <div class="mt-4 grid gap-3">
+                <button class="rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Submit Response</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">View Model</button>
+                <button class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-50">Peer Score</button>
+              </div>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Coaching Note</p>
+              <p class="mt-2 text-sm text-slate-600">Strong responses explain how divided attention during studying weakens encoding and increases interference at retrieval.</p>
+            </div>
+            <div class="rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Confidence Reflection</p>
+              <div class="mt-3 grid gap-2">
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">We feel strong</button>
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">We feel okay</button>
+                <button class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">We need review</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      activeView: 'teacher-dashboard'
+    };
+
+    const setActiveView = (viewName) => {
+      state.activeView = viewName;
+      document.querySelectorAll('[data-view]').forEach((view) => {
+        view.classList.toggle('active', view.dataset.view === viewName);
+      });
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        const isActive = btn.dataset.nav === viewName;
+        btn.classList.toggle('bg-indigo-600', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-indigo-600', isActive);
+        if (!isActive) {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+        }
+      });
+      document.getElementById('mobileMenu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveView(btn.dataset.nav));
+    });
+
+    document.getElementById('mobileMenuToggle').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+
+    setActiveView(state.activeView);
+
+    // TODO Phase 2+
+    // 1. Replace mock data with Firebase / Firestore collections.
+    // 2. Add auth roles for teacher vs. student pair mode.
+    // 3. Build prompt banks by unit/topic/skill.
+    // 4. Add live room sync, timers, and submission handling.
+    // 5. Add analytics pipeline for mastery and reteach recommendations.
+    // 6. Add accessibility enhancements: keyboard shortcuts, aria-live timer regions, reduced-motion support.
+  </script>
+</body>
+</html>
